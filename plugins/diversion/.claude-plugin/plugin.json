@@ -1,9 +1,15 @@
 {
   "name": "diversion",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "description": "Diversion plugin for Claude Code. Captures your Claude Code conversations and links them to the commits they produced -- both `dv commit` in native Diversion repos and `git commit` in `.git` repos continuously synced to Diversion -- so you can later query why any change was made, what was discussed, and how decisions were reached. Hook logic ships inside the dv binary; no Python required on the host.",
   "author": {
     "name": "Diversion",
     "email": "support@diversion.dev"
+  },
+  "homepage": "https://docs.diversion.dev/advanced/coding-agent-plugins",
+  "repository": "https://github.com/DiversionCompany/diversion-ai-plugins",
+  "license": "MIT",
+  "network": {
+    "hosts": ["api.diversion.dev"]
   }
 }
