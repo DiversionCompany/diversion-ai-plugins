@@ -1,5 +1,5 @@
 ---
-description: Add the Diversion plugin's required Bash permission patterns to ~/.claude/settings.json so dv calls stop re-prompting.
+description: Add the Diversion plugin's required Bash permission patterns to ~/.claude/settings.json so dv commands, and optionally commits, stop prompting.
 ---
 
 Add the Diversion plugin's required `Bash(dv ...)` permission patterns to the user's Claude Code settings.
@@ -28,16 +28,23 @@ Add the Diversion plugin's required `Bash(dv ...)` permission patterns to the us
 
    If `permissions` or `permissions.allow` is missing, create the minimum nested structure to hold the array. Preserve every other key in the file untouched.
 
-4. If no patterns needed to be added (every required entry was already present), skip the write entirely and proceed to step 5. Otherwise use the `Write` tool to save the modified JSON back to the same path with 2-space indentation and a trailing newline. Preserve every key and value -- whitespace and indentation may change as a side effect of re-serializing, but no unrelated keys or values are dropped or modified.
+4. Commits are a separate choice, because these entries let Claude change repos without asking:
+   - `Bash(dv commit:*)`
+   - `Bash(git commit:*)`
+   - `Bash(git add:*)`
 
-5. Print a short summary in this exact shape:
+   If any of them is missing, ask the user whether to add them, and add the missing ones only after a yes. Tell the user that without them Claude Code asks before each commit, that they apply in every repo on this computer, and that they also cover flags such as `git commit --amend` and `git commit --no-verify`.
+
+5. If there is nothing to add, skip the write entirely and proceed to step 6. Otherwise use the `Write` tool to save the modified JSON back to the same path with 2-space indentation and a trailing newline. Preserve every key and value -- whitespace and indentation may change as a side effect of re-serializing, but no unrelated keys or values are dropped or modified.
+
+6. Print a short summary in this exact shape:
 
    ```text
    Added: <comma-separated newly-added patterns, or "none">
    Already present: <comma-separated patterns that were already in the file, or "none">
    ```
 
-6. Tell the user: "Restart Claude Code for the new permission patterns to take effect."
+7. Tell the user: "Restart Claude Code for the new permission patterns to take effect."
 
 Notes:
 
