@@ -15,7 +15,7 @@ Add the Diversion plugin's required `Bash(dv ...)` permission patterns to the us
    - `Bash(dv show:*)`
    - `Bash(dv diff:*)`
    - `Bash(dv status:*)`
-   - `Bash(dv branch:*)`
+   - `Bash(dv branch)`
    - `Bash(git blame:*)`
    - `Bash(git log:*)`
    - `Bash(git show:*)`
