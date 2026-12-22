@@ -15,7 +15,8 @@ Add the Diversion plugin's required `Bash(dv ...)` permission patterns to the us
    - `Bash(dv show:*)`
    - `Bash(dv diff:*)`
    - `Bash(dv status:*)`
-   - `Bash(dv branch:*)`
+   - `Bash(dv branch)`
+   - `Bash(dv branch -c:*)`
    - `Bash(git blame:*)`
    - `Bash(git log:*)`
    - `Bash(git show:*)`
@@ -23,7 +24,7 @@ Add the Diversion plugin's required `Bash(dv ...)` permission patterns to the us
    - `Bash(git rev-parse:*)`
    - `Bash(git status:*)`
 
-   The `dv ...` patterns serve the native-Diversion analyst; the read-only `git ...` patterns serve the git-workspace analyst (`ask-analyst-git`).
+   The `dv ...` patterns serve the native-Diversion analyst, except `branch -c`, which lets the main agent create branches; the read-only `git ...` patterns serve the git-workspace analyst (`ask-analyst-git`).
 
    If `permissions` or `permissions.allow` is missing, create the minimum nested structure to hold the array. Preserve every other key in the file untouched.
 

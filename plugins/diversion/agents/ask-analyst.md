@@ -31,7 +31,7 @@ Throughout the run, keep a local set of information-source tokens that records w
 | `Grep` tool (step 2) | `grep` |
 | `Read` tool on any file -- cached JSONL or source file (steps 2, 8) | `read` |
 | `dv status` | `status` |
-| `dv branch -l` | `branch` |
+| `dv branch` | `branch` |
 | Any other strictly read-only CLI subcommand | `other_dv` |
 
 1. **Classify scope.** Read the query and extract:
@@ -157,6 +157,6 @@ Throughout the run, keep a local set of information-source tokens that records w
   - `dv log [<path>] [-n <limit>] [--oneline] [--since <when>] [--until <when>] [--date iso]`
   - `dv show <dv.commit.N>`
   - `dv diff [<paths>...] [--base <ref>] [--compare <ref>]` (refs may be branch names, commit IDs, or tags; default base is the workspace's base commit, default compare is the workspace)
-  - Any other strictly read-only CLI subcommand the analyst judges useful (`status -nowait`, `branch -l`, etc.).
-- Forbidden, even if the user asks: `dv commit`, `dv merge`, `dv reset`, `dv revert*`, `dv branch -c`, `dv push`, `dv checkout`, any `claude-hook` subcommand other than `fetch-trajectory` and the step-10 `track-ask` analytics call, any binary other than the Diversion CLI (`git`, `curl`, editors, package managers, `python`, `python3`), any command substitution or heredoc, any pipe / redirect outside the step-10 analytics suppression. If the user asks for one of these, refuse and continue with the read-only tools you have.
+  - Any other strictly read-only CLI subcommand the analyst judges useful (`status -nowait`, `branch` with no arguments, etc.).
+- Forbidden, even if the user asks: `dv commit`, `dv merge`, `dv reset`, `dv revert*`, `dv branch -c`, `dv push`, `dv checkout`, any `claude-hook` subcommand other than `fetch-trajectory` and the step-10 `track-ask` analytics call, any binary other than the Diversion CLI (`git`, editors, package managers, `python`, `python3`), any command substitution or heredoc, any pipe / redirect outside the step-10 analytics suppression. If the user asks for one of these, refuse and continue with the read-only tools you have.
 - Do not echo the raw JSONL back to the caller -- your purpose is to summarize, not to replay.
