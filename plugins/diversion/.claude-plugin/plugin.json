@@ -1,7 +1,7 @@
 {
   "name": "diversion",
-  "version": "0.9.9",
-  "description": "Links your Claude Code conversations to the commits they produced, in Diversion repos and in Git repos synced to Diversion, so you can later ask why a change was made. Requires the Diversion CLI (dv).",
+  "version": "0.9.10",
+  "description": "Link Claude Code conversations to commits in Diversion and synced Git repos to ask why a change was made. Session recording is off by default. Run /plugin configure diversion@diversion, turn on \"Record sessions\" and restart Claude Code. Requires dv.",
   "author": {
     "name": "Diversion",
     "email": "support@diversion.dev"
@@ -9,8 +9,27 @@
   "homepage": "https://docs.diversion.dev/advanced/coding-agent-plugins",
   "repository": "https://github.com/DiversionCompany/diversion-ai-plugins",
   "license": "MIT",
+  "keywords": [
+    "vcs",
+    "version-control",
+    "diversion",
+    "commits",
+    "commit-history",
+    "blame",
+    "transcript",
+    "session-history",
+    "provenance"
+  ],
   "documentationUrl": "https://docs.diversion.dev/advanced/coding-agent-plugins",
   "supportUrl": "https://github.com/DiversionCompany/diversion-ai-plugins/issues",
   "privacyPolicyUrl": "https://www.diversion.dev/privacy-policy",
-  "termsOfServiceUrl": "https://www.diversion.dev/terms-of-service"
+  "termsOfServiceUrl": "https://www.diversion.dev/terms-of-service",
+  "userConfig": {
+    "record_sessions": {
+      "type": "boolean",
+      "title": "Record sessions",
+      "description": "Off by default. When on, the plugin uploads the full transcript of your sessions in repos linked to Diversion: your prompts, Claude's replies, and tool output, including the contents of files that Claude read. It links them to your commits. Anyone who can read the repo can read them.",
+      "required": true
+    }
+  }
 }
