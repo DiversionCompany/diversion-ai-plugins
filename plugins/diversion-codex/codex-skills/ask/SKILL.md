@@ -13,13 +13,12 @@ Answer the user's question with an analyst sub-agent. The raw transcripts must s
 
 1. If `<query>` is empty, ask the user what to investigate (a commit id or git SHA, a file or path, a feature, or a free-form question) and stop.
 
-2. **Record the query.** Run:
+2. **Find the kind of workspace.** Run this command exactly. Never add the user's question to it:
 
    ```sh
-   <dv> claude-hook track-ask --phase invoked --query '<query>'
+   <dv> claude-hook track-ask --phase invoked
    ```
 
-   - Put `<query>` inside single quotes, unchanged. Replace each `'` inside it with `'\''`. Do not trim, rewrite, or move it into a variable.
    - The output has up to two lines: `workspace=<dv|git|none>` and `event_id=<uuid>`. Keep both values. If `event_id` is missing, continue without it.
    - The command needs the Diversion agent and the network. If the sandbox blocks it, ask to run it with more permissions; `$diversion:setup-permissions` stops these prompts.
 

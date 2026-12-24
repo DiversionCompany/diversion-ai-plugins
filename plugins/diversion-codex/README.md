@@ -25,7 +25,7 @@ Codex does not run plugin hooks until you trust them. Start `codex` in your repo
 $diversion:setup-permissions
 ```
 
-It copies the plugin's rules file to `~/.codex/rules/diversion.rules`. The rules let Codex run `dv` commands outside the sandbox without asking, including commands that change a repo, such as `dv commit` and `dv merge`. Codex still asks before these commands: `dv repo -d`, `dv workspace delete`, `dv obliterate`, `dv prune`, and `dv api`. Other commands still run in the sandbox, without network access.
+It copies the plugin's rules file to `rules/diversion.rules` in your Codex home folder, which is `$CODEX_HOME` if you set it, otherwise `~/.codex`. The rules let Codex run `dv` commands outside the sandbox without asking, including commands that change a repo, such as `dv commit` and `dv merge`. Codex still asks before these commands: `dv repo -d`, `dv workspace delete`, `dv obliterate`, `dv prune`, and `dv api`. Other commands still run in the sandbox, without network access.
 
 Once you trust the hooks, the plugin also writes this file at the start of a Codex session when it is missing or different, so it replaces your own edits to the file.
 
@@ -37,7 +37,7 @@ The rules file comes from `dv`, so a Diversion update can change it. When the pl
 
 ## Ask about a commit
 
-Use the `$diversion:ask` skill. It answers from the code, the commit history, and the linked transcripts. The raw transcripts stay in a sub-agent, and only its summary comes back:
+Use the `$diversion:ask` skill. It answers from the code, the commit history, and the linked transcripts. The raw transcripts stay in a sub-agent, and only its summary comes back. If your Codex cannot start sub-agents, the main agent reads the raw transcripts itself. Examples:
 
 ```
 $diversion:ask dv.commit.41508
@@ -63,11 +63,18 @@ The plugin runs `dv`, the Diversion CLI, from its hooks. Without `dv` on your `P
 What `dv` sends for the plugin:
 
 - **Session transcripts:** your prompts, the files you attach, the agent's replies and thinking, and its tool calls with their output, which includes the contents of files that the agent read. They also hold context that the coding agent adds, such as its system prompt, the git status, the lists of skills and tools, the text of the skills that it uses, instructions from MCP servers, the output of your other hooks, and the ids of your ChatGPT account and organization. The first upload holds the whole session so far, including work in other folders. Each checkpoint also has your latest prompt, the model name, and the paths of the edited files. The plugin sends these only from Diversion workspaces and from git repos linked to a Diversion repo, even if the sync is off.
-- **`$diversion:ask` questions:** the text of each question.
-- **Usage events:** one for every `dv` command that the plugin or the agent runs, in any folder, including each hook run. The event holds the full command line, so it includes the text of `$diversion:ask` questions and `dv commit` messages. When `$diversion:ask` finishes, another event says that Codex ran it, which kinds of commands it used, how many commits and transcripts it read, whether it succeeded, and the repo, workspace and branch ids. Diversion adds your account name and email, your IP address, and details about your system, such as the operating system, to usage events.
-- **Error reports:** `dv` sends its errors to Diversion's Sentry account, also on self-hosted installs. A report has your account id, email, username, a device id, the names of your computer and of the Diversion server you use, your time zone, and recent `dv` log lines, which can include command lines.
+- **CLI usage events.** For each `dv` command that Codex or the plugin runs, including hooks in any folder, the CLI sends the command name and omits its arguments. Some commands, such as `dv worktree add`, send a second event with IDs, counts, and timings. When `$diversion:ask` finishes, another event identifies Codex, the kinds of commands it used, how many commits and transcripts it read, whether it succeeded, and the repo, workspace, and branch IDs. Diversion adds your account name and email, IP address, and system details such as the operating system.
+- **CLI error reports.** The CLI sends errors to Diversion's Sentry account, including on self-hosted installs. Reports include your account ID, email, username, device ID, computer name, Diversion server name, time zone, and the error text, which can include a file path or URL. For commands that Codex or the plugin runs, the CLI omits recent log lines.
 
 Login goes to `auth.diversion.dev`, and error reports go to Sentry. Everything else in this list goes to the Diversion API, `api.diversion.dev`. For `$diversion:ask`, `dv` downloads transcripts from Diversion's file storage. Diversion cloud passes usage events to its analytics providers, Segment and Mixpanel. See the [privacy policy](https://www.diversion.dev/privacy-policy).
+
+### CLI privacy and other usage data
+
+Diversion uses these CLI events and error reports to understand how people use the plugin and to diagnose problems. When Codex or the plugin runs the latest `dv`, these events and reports exclude prompts, `$diversion:ask` questions, commit messages, and file contents. The plugin includes your prompts and questions in the recorded session. To stop these uploads, see [Stop recording](#stop-recording).
+
+The Diversion server records separate usage events when you or a coding agent create a repo, branch, tag, or commit. These events can include repo, branch, and tag names. The background sync agent's Sentry reports can include recent sync log lines.
+
+**Older CLI versions** can include full command lines in usage events and error reports.
 
 ## Your recorded sessions
 
@@ -77,14 +84,14 @@ Anyone who can read the repo can read the full transcript of a session that is l
 
 ### Stop recording
 
-On each computer where you use the plugin, run `codex plugin remove diversion@diversion`, delete `~/.codex/rules/diversion.rules`, then restart Codex. While that file exists, Codex still runs `dv` outside the sandbox.
+On each computer where you use the plugin, run `codex plugin remove diversion@diversion`, delete `rules/diversion.rules` in your Codex home folder (`$CODEX_HOME` if you set it, otherwise `~/.codex`), then restart Codex. While that file exists, Codex still runs `dv` outside the sandbox.
 
 ### Delete recorded sessions
 
 Open **Settings > AI** in the [Diversion web app](https://app.diversion.dev/settings/ai) and use **Delete Claude Code and Codex session transcripts**:
 
 - Choose **All repositories**, or pick up to 10 specific repositories.
-- The deletion removes the transcripts and the stored `$diversion:ask` questions. Until then, Diversion keeps them. It does not remove usage events, which can include the text of questions. Your commits stay, but no longer show a transcript. Your files do not change.
+- The deletion removes the transcripts, and the `$diversion:ask` questions that older versions stored separately. Until then, Diversion keeps them. It does not remove usage events. Events from older versions of `dv` can include the text of questions and commit messages. Your commits stay, but no longer show a transcript. Your files do not change.
 - It deletes the sessions of your Diversion account only. Other users' sessions do not change.
 - Stop recording first. Otherwise the plugin records your next sessions again.
 

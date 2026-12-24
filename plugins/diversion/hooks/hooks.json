@@ -1,12 +1,12 @@
 {
-  "description": "Tells Claude to use dv in Diversion repos, and records the session after file edits and shell commands so that commits can link to it. No hook runs before a tool call.",
+  "description": "Tells Claude to use dv in Diversion repos. Only if the user turned on the record_sessions option, also records the session after file edits and shell commands so that commits can link to it. No hook runs before a tool call.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v \"dv\" >/dev/null 2>&1; then \"dv\" claude-hook session-start; fi",
+            "command": "if command -v \"dv\" >/dev/null 2>&1; then CLAUDE_PLUGIN_OPTION_RECORD_SESSIONS=\"${CLAUDE_PLUGIN_OPTION_RECORD_SESSIONS:-false}\" \"dv\" claude-hook session-start; fi",
             "timeout": 5
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v \"dv\" >/dev/null 2>&1; then \"dv\" claude-hook post-tool-use; fi",
+            "command": "if [ \"${CLAUDE_PLUGIN_OPTION_RECORD_SESSIONS:-false}\" = true ] && command -v \"dv\" >/dev/null 2>&1; then \"dv\" claude-hook post-tool-use; fi",
             "timeout": 20
           }
         ]
