@@ -1,5 +1,5 @@
 {
-  "description": "Tells Claude to use dv in Diversion repos, checkpoints chat before mutating tools, and stamps dv commit with the checkpoint id.",
+  "description": "Tells Claude to use dv in Diversion repos, and records the session after file edits and shell commands so that commits can link to it. No hook runs before a tool call.",
   "hooks": {
     "SessionStart": [
       {
@@ -12,26 +12,14 @@
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if command -v \"dv\" >/dev/null 2>&1; then \"dv\" claude-hook pre-tool-use; fi",
-            "timeout": 20
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Edit|Write|MultiEdit|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
             "command": "if command -v \"dv\" >/dev/null 2>&1; then \"dv\" claude-hook post-tool-use; fi",
-            "timeout": 5
+            "timeout": 20
           }
         ]
       }

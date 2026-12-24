@@ -9,7 +9,7 @@ Answer the user's question with an analyst sub-agent. The raw transcripts must s
 
 `<query>` below is the user's request, exactly as typed, without the `$diversion:ask` mention.
 
-`<dv>` below is the Diversion CLI name. Run `printenv DIVERSION_DV_BIN`: if it prints a name, use it, otherwise use `dv`. Write `<dv>` out at the start of every Diversion command (for example `dv log -n 5`). The rules that `$diversion:setup-permissions` installs do not match a command that starts with a shell variable or uses a redirect, so Codex would ask for approval.
+`<dv>` below is the Diversion CLI, `dv`. Write its plain name out at the start of every Diversion command (for example `dv log -n 5`). The rules that `$diversion:setup-permissions` installs do not match a command that starts with a shell variable or uses a redirect, so Codex would ask for approval.
 
 1. If `<query>` is empty, ask the user what to investigate (a commit id or git SHA, a file or path, a feature, or a free-form question) and stop.
 
