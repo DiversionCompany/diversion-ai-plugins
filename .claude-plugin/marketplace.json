@@ -8,8 +8,8 @@
     {
       "name": "diversion",
       "source": "./plugins/diversion",
-      "description": "Links Claude Code and Codex conversations to the commits they produced, so you can later ask why a change was made.",
-      "version": "0.9.8"
+      "description": "Links Claude Code conversations to the commits they produced, so you can later ask why a change was made.",
+      "version": "0.9.9"
     }
   ]
 }

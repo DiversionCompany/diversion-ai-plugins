@@ -1,5 +1,18 @@
 ---
 description: Investigate AI conversations behind commits, files, or features. A sub-agent blames files, walks the commit log, fetches the linked Claude Code transcripts for any commits it discovers, and synthesizes an answer. Works in both native Diversion (`.diversion/`) workspaces and `.git/` repos continuously synced to Diversion. Fetch and analysis happen inside the sub-agent so raw transcripts stay out of this session's context -- only summarized answers come back.
+allowed-tools:
+  - Bash(dv claude-hook track-ask:*)
+  - Bash(dv claude-hook fetch-trajectory:*)
+  - Bash(dv annotate:*)
+  - Bash(dv blame:*)
+  - Bash(dv log:*)
+  - Bash(dv show:*)
+  - Bash(dv diff:*)
+  - Bash(dv status:*)
+  - Bash(dv branch)
+  - Read(~/Library/Caches/diversion/claude-hook/git/*/trajectory-cache/**)
+  - Read(~/.cache/diversion/claude-hook/git/*/trajectory-cache/**)
+  - Read(~/AppData/Local/diversion/claude-hook/git/*/trajectory-cache/**)
 ---
 
 Open or continue an investigation handled by the appropriate ask-analyst sub-agent (`ask-analyst` for native Diversion workspaces, `ask-analyst-git` for `.git/` workspaces synced to Diversion).

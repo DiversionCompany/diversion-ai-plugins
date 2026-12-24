@@ -1,0 +1,20 @@
+{
+  "name": "diversion",
+  "interface": {
+    "displayName": "Diversion"
+  },
+  "plugins": [
+    {
+      "name": "diversion",
+      "source": {
+        "source": "local",
+        "path": "./plugins/diversion-codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 ---
 description: Show the Diversion plugin checkpoint state for the current session.
+allowed-tools:
+  - Bash(dv status:*)
 ---
 
 Print a summary of the Diversion plugin state.
