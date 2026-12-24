@@ -2,15 +2,15 @@
 
 Diversion plugin for Claude Code and Codex. It captures your Claude Code and Codex conversations and links them to the commits they produced -- so you can later query why any change was made, what was discussed, and how decisions were reached. Works in two flavors of repository:
 
-- **Diversion workspaces** -- the plugin stamps each `dv commit` with a checkpoint id directly.
-- **Git repository continuously synced to Diversion** -- the plugin injects a `Diversion-Checkpoint-Id` trailer into each `git commit`, and Diversion's git import wires the trajectory up after the commit is pushed.
+- **Diversion workspaces** -- each `dv commit` that the agent runs links to the session.
+- **Git repository continuously synced to Diversion** -- the agent's commits get a `Diversion-Checkpoint-Id` trailer (Claude is asked to add it; in Codex the plugin adds it), and Diversion's git import links them to the session after the push.
 
 ## What you get
 
-- **Checkpointed chat history.** Every mutating tool call (Edit, Write, MultiEdit, Bash) records a checkpoint covering the new transcript bytes.
-- **Commits stamped with their chat.** In Diversion repos, the plugin attaches the latest checkpoint id to `dv commit`. In git repos continuously synced to Diversion, the plugin appends a `Diversion-Checkpoint-Id` trailer to the commit message; the link materializes once the commit is pushed and Diversion imports it.
+- **Checkpointed chat history.** File edits and shell commands record a checkpoint that covers the new part of the transcript.
+- **Commits linked to their chat.** In Diversion repos, `dv commit` links the commit to the latest checkpoint of the session. In git repos continuously synced to Diversion, the commit message gets a `Diversion-Checkpoint-Id` trailer; the link appears once the commit is pushed and Diversion imports it.
 - **`dv` as the default VCS in Diversion workspaces.** The plugin tells Claude to use `dv` (not `git`) for commit, branch, merge, etc.
-- **Plain `git` in Git repositories continuously synced to Diversion.** You and the agent keep using `git`. The plugin adds a trailer to the agent's commits, approves its commit commands in Claude Code, and uploads the session transcript. See [What the plugin runs and sends](#what-the-plugin-runs-and-sends).
+- **Plain `git` in Git repositories continuously synced to Diversion.** You and the agent keep using `git`. The plugin asks Claude to add a trailer to its commits, and uploads the session transcript. See [What the plugin runs and sends](#what-the-plugin-runs-and-sends).
 - **`/diversion:ask` slash command.** Ask questions about any commit, file, or feature -- the analyst blames the relevant files, picks the commits that matter, and reads each commit's linked chat transcript to answer. Works in both flavors: in Diversion workspaces it blames with `dv` and looks up `dv.commit.*` ids; in git repos synced to Diversion it blames with `git` and looks up commits by SHA.
 - **`/diversion:checkpoint-status` slash command.** Print a one-line summary of the current session's checkpoint state.
 
@@ -20,7 +20,7 @@ Failure mode is fail-open: if anything goes wrong (no `dv` on PATH, repo not syn
 
 ### Prerequisites
 
-- Diversion installed (provides `dv` on your `PATH`). If not installed, follow the install guide at https://docs.diversion.dev/quickstart.
+- The latest version of Diversion, which provides `dv` on your `PATH`. With an older version, Claude Code sessions are not recorded. To install it, follow the guide at https://docs.diversion.dev/quickstart.
 - Launch `claude` from inside a `.diversion/` workspace (or a subdir of one).
 
 ### Install via the Claude Code marketplace
@@ -49,13 +49,15 @@ claude
 
 Then relaunch `claude`.
 
-### One-time: silence the `dv` Bash permission prompts
+### One-time: stop the permission prompts
 
-By default Claude Code prompts before running each `dv` (and, in git workspaces, read-only `git`) subcommand the plugin invokes from `/diversion:ask` and `/diversion:checkpoint-status`. Add the plugin's patterns to `~/.claude/settings.json` once. They cover read-only `dv` and `git` commands, `dv branch -c`, which creates a branch, and `dv claude-hook`, which loads transcripts and sends data such as your `/diversion:ask` questions to Diversion:
+By default Claude Code prompts before running each `dv` (and, in git workspaces, read-only `git`) subcommand the plugin invokes from `/diversion:ask` and `/diversion:checkpoint-status`. In git workspaces it also prompts before `/diversion:ask` reads a downloaded transcript, because the transcripts are in your user cache folder, outside the repo. Add the plugin's patterns to `~/.claude/settings.json` once. They cover read-only `dv` and `git` commands, reading the downloaded transcripts, `dv branch -c`, which creates a branch, and `dv claude-hook`, which loads transcripts and sends data such as your `/diversion:ask` questions to Diversion:
 
 ```
 /diversion:setup-permissions
 ```
+
+The command also asks if you want to add rules for `dv commit`, `git commit` and `git add`. With them, Claude commits without asking you, in every repo on your computer and also with flags such as `--amend` and `--no-verify`. Without them, Claude Code asks before each commit, unless your permission mode or another rule allows it.
 
 The command edits `~/.claude/settings.json` in place, only adds missing entries, and prints which ones were new. Restart Claude Code afterwards.
 
@@ -135,14 +137,18 @@ $diversion:ask why did we change the retry logic in core/src/sync/engine.py
 
 ## What the plugin runs and sends
 
-The plugin runs `dv`, the Diversion CLI, from four hooks. Without `dv` on your `PATH`, the hooks send nothing.
+The plugin runs `dv`, the Diversion CLI, from its hooks. Without `dv` on your `PATH`, the hooks send nothing.
+
+In Claude Code, no hook runs before a tool call, so the plugin cannot approve, block, or change a command.
 
 | Hook | What it does |
 | - | - |
-| SessionStart | In a Diversion workspace, tells the agent to use `dv`. In a git repo, sends the URL of the `origin` remote and the branch name to Diversion, to find out if the repo is synced to Diversion. In Codex, also writes the rules file described above. |
-| PreToolUse, before file edits and Bash commands | Uploads the new part of the session transcript and records a checkpoint. When a Bash command contains `dv commit` or `git commit`, adds the checkpoint and session ids to it. In Claude Code it also approves that whole command, so Claude Code does not ask you first. Your deny and ask rules still apply. |
-| PostToolUse, after Bash commands | In Claude Code, after a `git commit`, sends the new commit SHA to Diversion. When a history command such as `git log` or `dv show` prints a full commit id, reminds the agent about `/diversion:ask`. |
+| SessionStart | In a Diversion workspace, tells the agent to use `dv`. In a git repo, sends the URL of the `origin` remote and the branch name to Diversion, to find out if the repo is synced to Diversion. In Claude Code, also asks Claude to run a status command before a commit, so that there is a checkpoint to link to, and to add a `Diversion-Checkpoint-Id` trailer to commits in a synced git repo. In Codex, also writes the rules file described above. |
+| PreToolUse, before file edits and shell commands (Codex only) | Uploads the new part of the session transcript and records a checkpoint. When a command contains `dv commit` or `git commit`, adds the checkpoint and session ids to it. |
+| PostToolUse, after file edits and shell commands | In Claude Code, uploads the new part of the session transcript and records a checkpoint. After Bash commands only: in Claude Code, sends the new commit SHA to Diversion after a `git commit` without the trailer, and when a history command such as `git log` or `dv show` prints a full commit id, reminds the agent about `/diversion:ask`. |
 | SessionEnd | Deletes the transcripts that `/diversion:ask` downloaded to your computer, except when the session ends with `/clear`. |
+
+When Claude runs `dv commit`, `dv` itself links the commit to the last checkpoint of that session.
 
 What `dv` sends for the plugin:
 
@@ -167,7 +173,7 @@ The plugin is installed per computer. On each computer where you use it, run ins
 /plugin disable diversion@diversion
 ```
 
-To remove it completely, use `/plugin uninstall diversion@diversion`. Then restart Claude Code, so that sessions that are already open stop recording too.
+To remove it completely, use `/plugin uninstall diversion@diversion`. Then restart Claude Code, so that sessions that are already open stop recording too. If you resume a session that was recorded before, its new commits can still link to the part that was already recorded. Start a new session to avoid that.
 
 In Codex, run `codex plugin remove diversion@diversion`, delete `~/.codex/rules/diversion.rules`, then restart Codex. While that file exists, Codex still runs `dv` outside the sandbox.
 
