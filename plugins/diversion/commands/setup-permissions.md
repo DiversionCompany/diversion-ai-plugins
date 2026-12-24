@@ -9,7 +9,9 @@ Add the Diversion plugin's required permission patterns to the user's Claude Cod
 2. Parse the file as JSON. If parsing fails, stop and report the parse error along with the file path -- do not overwrite a broken file.
 
 3. Ensure `permissions.allow` (an array) contains every one of these entries. Add only the missing ones; never duplicate, never reorder, never remove existing entries:
-   - `Bash(dv claude-hook:*)`
+   - `Bash(dv claude-hook track-ask:*)`
+   - `Bash(dv claude-hook fetch-trajectory:*)`
+   - `Bash(dv claude-hook checkpoint-id)`
    - `Bash(dv annotate:*)`
    - `Bash(dv log:*)`
    - `Bash(dv show:*)`
