@@ -196,3 +196,4 @@ For questions or issues with the plugin:
 - **Chat with us** in the [Diversion app](https://app.diversion.dev) (desktop or web) -- look for the chat widget
 - **Email** [support@diversion.dev](mailto:support@diversion.dev?subject=Claude%20Code%20Plugin%20Support)
 - **Bug reports** -- open an issue on [GitHub](https://github.com/DiversionCompany/diversion-ai-plugins/issues)
+- **Security problems** -- do not open a public issue. See the [security policy](https://github.com/DiversionCompany/diversion-ai-plugins/blob/master/plugins/diversion/SECURITY.md)
