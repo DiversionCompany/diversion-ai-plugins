@@ -1,6 +1,6 @@
 {
   "name": "diversion",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "description": "Links your Claude Code conversations to the commits they produced, in Diversion repos and in Git repos synced to Diversion, so you can later ask why a change was made. Requires the Diversion CLI (dv).",
   "author": {
     "name": "Diversion",
