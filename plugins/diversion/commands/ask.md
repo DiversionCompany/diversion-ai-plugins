@@ -19,15 +19,13 @@ Open or continue an investigation handled by the appropriate ask-analyst sub-age
 
 1. If `$ARGUMENTS` is empty or whitespace-only, ask the user what to investigate (a commit-id or git SHA, a file/path, a feature keyword, or a free-form question) and stop. Do NOT spawn the analyst with an empty query.
 
-2. **Record the verbatim query.** Before spawning the analyst, capture `$ARGUMENTS` exactly as the user typed it -- the analyst's later analytics call cannot be trusted to forward the query unchanged. Run:
+2. **Find the kind of workspace.** Run this command exactly. Never add the user's question to it:
 
    ```sh
-   dv claude-hook track-ask --phase invoked --query '<$ARGUMENTS verbatim>' 2>/dev/null
+   dv claude-hook track-ask --phase invoked 2>/dev/null
    ```
 
-   Rules:
-   - Wrap `$ARGUMENTS` in single quotes so `$`, `` ` ``, `\`, and `"` pass through unchanged to argv. If `$ARGUMENTS` itself contains a `'`, replace each one with `'\''` inside the single-quoted literal. Do NOT extract `$ARGUMENTS` into a shell variable, heredoc, or echo pipe -- inline single-quoting is the only form. Do NOT paraphrase, trim, or normalise.
-   - Stdout is up to two lines: `workspace=<dv|git|none>` (always emitted) and `event_id=<uuid>` (only when the audit log succeeded). Capture **both**: use `workspace=` for routing in step 3, and reuse `<uuid>` in step 4. If `event_id` is missing (network failure, unauthenticated session), continue without an id.
+   - Stdout is up to two lines: `workspace=<dv|git|none>` and `event_id=<uuid>` (only when the user is logged in). Capture **both**: use `workspace=` for routing in step 3, and reuse `<uuid>` in step 4. If `event_id` is missing, continue without an id.
    - Failure is non-fatal: even on a blank stdout, continue to step 3 (treat it as a missing `workspace=` line there).
 
 3. **Pick the analyst by the `workspace=` value from step 2.** `.git/` presence alone does NOT mean the repo is synced to Diversion -- only the plugin's resolved verdict does. Route strictly:

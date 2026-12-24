@@ -8,8 +8,8 @@
     {
       "name": "diversion",
       "source": "./plugins/diversion",
-      "description": "Links Claude Code conversations to the commits they produced, so you can later ask why a change was made.",
-      "version": "0.9.9"
+      "description": "Link Claude Code conversations to commits so you can ask why a change was made. Session recording is off by default. Run /plugin configure diversion@diversion, turn on \"Record sessions\" and restart Claude Code.",
+      "version": "0.9.10"
     }
   ]
 }
