@@ -152,12 +152,14 @@ When Claude runs `dv commit`, `dv` itself links the commit to the last checkpoin
 
 What `dv` sends for the plugin:
 
-- **Session transcripts:** your prompts, the agent's replies, and its tool calls with their output, which includes the contents of files that the agent read. The first upload holds the whole session so far, including work in other folders. Each checkpoint also has your latest prompt, the model name, and the paths of the edited files. The plugin sends these only from Diversion workspaces and from git repos linked to a Diversion repo, even if the sync is off.
+- **Session transcripts:** your prompts, the files you attach, the agent's replies and thinking, and its tool calls with their output, which includes the contents of files that the agent read. They also hold context that the coding agent adds, such as its system prompt, the git status, the lists of skills and tools, the text of the skills that it uses, instructions from MCP servers, the output of your other hooks, and the ids of your Claude or ChatGPT account and organization. The first upload holds the whole session so far, including work in other folders. Each checkpoint also has your latest prompt, the model name, and the paths of the edited files. The plugin sends these only from Diversion workspaces and from git repos linked to a Diversion repo, even if the sync is off.
+  - In Claude Code, `dv` removes your email address and the instruction files (`CLAUDE.md`, `AGENTS.md`, rules, and auto memory) that Claude Code adds to the transcript.
+  - In Codex, `dv` uploads the transcript as it is, including your `AGENTS.md` files.
 - **`/diversion:ask` questions:** the text of each question.
 - **Usage events:** one for every `dv` command that the plugin or the agent runs, in any folder, including each hook run. The event holds the full command line, so it includes the text of `/diversion:ask` questions and `dv commit` messages. When `/diversion:ask` finishes, another event says which coding agent ran it, which kinds of commands it used, how many commits and transcripts it read, whether it succeeded, and the repo, workspace and branch ids. Diversion adds your account name and email, your IP address, and details about your system, such as the operating system, to usage events.
 - **Error reports:** `dv` sends its errors to Diversion's Sentry account, also on self-hosted installs. A report has your account id, email, username, a device id, the names of your computer and of the Diversion server you use, your time zone, and recent `dv` log lines, which can include command lines.
 
-Everything except error reports goes to the Diversion API: `api.diversion.dev`, or your own server on a self-hosted install. Diversion cloud passes usage events to its analytics providers, Segment and Mixpanel. See the [privacy policy](https://www.diversion.dev/privacy-policy).
+Login goes to `auth.diversion.dev`, and error reports go to Sentry. Everything else in this list goes to the Diversion API, `api.diversion.dev`. For `/diversion:ask`, `dv` downloads transcripts from Diversion's file storage. Diversion cloud passes usage events to its analytics providers, Segment and Mixpanel. See the [privacy policy](https://www.diversion.dev/privacy-policy).
 
 ## Your recorded sessions
 
