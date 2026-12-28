@@ -1,5 +1,5 @@
 {
-  "description": "Tells Claude to use dv in Diversion repos. Only if the user turned on the record_sessions option, also records the session after file edits and shell commands so that commits can link to it. No hook runs before a tool call.",
+  "description": "Tells Claude to use dv in Diversion repos. Only if the user turned on Upload transcripts, also uploads the session transcript after file edits and shell commands so that commits can link to it. No hook runs before a tool call.",
   "hooks": {
     "SessionStart": [
       {
