@@ -1,7 +1,7 @@
 {
   "name": "diversion",
-  "version": "0.9.10",
-  "description": "Link Claude Code conversations to commits in Diversion and synced Git repos to ask why a change was made. Session recording is off by default. Run /plugin configure diversion@diversion, turn on \"Record sessions\" and restart Claude Code. Requires dv.",
+  "version": "0.9.11",
+  "description": "Diversion is scalable version control for game development, Unreal Engine, Unity, 3D and AI, a modern alternative to Perforce, Git, and SVN. With this plugin, Claude uses Diversion to commit, branch, and merge, and can tell you why code changed by reading the Claude Code conversations linked to your commits. To link your own conversations, turn on transcript upload in the plugin settings. Requires a Diversion account and Diversion installed on your computer.",
   "author": {
     "name": "Diversion",
     "email": "support@diversion.dev"
@@ -27,7 +27,7 @@
   "userConfig": {
     "record_sessions": {
       "type": "boolean",
-      "title": "Record sessions",
+      "title": "Upload transcripts",
       "description": "Off by default. When on, the plugin uploads the full transcript of your sessions in repos linked to Diversion: your prompts, Claude's replies, and tool output, including the contents of files that Claude read. It links them to your commits. Anyone who can read the repo can read them.",
       "required": true
     }
