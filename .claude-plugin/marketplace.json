@@ -9,7 +9,7 @@
       "name": "diversion",
       "source": "./plugins/diversion",
       "description": "Diversion is scalable version control for game development, Unreal Engine, Unity, 3D and AI, a modern alternative to Perforce, Git, and SVN. With this plugin, Claude uses Diversion to commit, branch, and merge, and can tell you why code changed by reading the Claude Code conversations linked to your commits. To link your own conversations, turn on transcript upload in the plugin settings. Requires a Diversion account and Diversion installed on your computer.",
-      "version": "0.9.11"
+      "version": "0.10.0"
     }
   ]
 }

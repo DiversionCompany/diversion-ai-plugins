@@ -44,6 +44,10 @@ $diversion:ask dv.commit.41508
 $diversion:ask why did we change the retry logic in core/src/sync/engine.py
 ```
 
+## Resolve merge conflicts
+
+When `dv merge` or `dv update` stops on conflicts, the `$diversion:resolve-conflicts` skill reads both sides, resolves each conflict by taking a side or combining them, and finalizes the merge, without the app. It asks you when the intent is unclear. Codex asks before each `dv api` call that the skill makes.
+
 ## Notes
 
 - If a `dv` command fails with `timeout waiting for agent to become ready`, the sandbox blocked it. Run `$diversion:setup-permissions` and restart Codex, or approve the command.
