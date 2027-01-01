@@ -18,6 +18,7 @@ For Codex, use the [Diversion plugin for Codex](https://github.com/DiversionComp
 - **`dv` as the default VCS in Diversion workspaces.** The plugin tells Claude to use `dv` (not `git`) for commit, branch, merge, etc.
 - **Plain `git` in Git repositories continuously synced to Diversion.** You and the agent keep using `git`. When transcript upload is on, the plugin asks Claude to add a trailer to its commits, and uploads the session transcript. See [What the plugin runs and sends](#what-the-plugin-runs-and-sends).
 - **`/diversion:ask` slash command.** Ask questions about any commit, file, or feature -- the analyst blames the relevant files, picks the commits that matter, and reads each commit's linked chat transcript to answer. Works in both flavors: in Diversion workspaces it blames with `dv` and looks up `dv.commit.*` ids; in git repos synced to Diversion it blames with `git` and looks up commits by SHA.
+- **`resolve-conflicts` skill.** When `dv merge` or `dv update` stops on conflicts, Claude reads both sides, resolves each conflict by taking a side or combining them, and finalizes the merge, without the app. It asks you when the intent is unclear. Run it yourself with `/diversion:resolve-conflicts`.
 - **`/diversion:checkpoint-status` slash command.** Print a one-line summary of the current session's checkpoint state.
 
 Failure mode is fail-open: if anything goes wrong (no `dv` on PATH, repo not synced to Diversion, server unreachable) the tool call proceeds unchanged.
@@ -72,6 +73,7 @@ Then relaunch `claude`.
 The plugin does not change your Claude Code settings, your permission mode, or the sandbox.
 
 - **`/diversion:ask` and `/diversion:checkpoint-status`** list the commands that they need in `allowed-tools`, at the top of the files in `commands/`. Claude Code runs those without asking until you send your next message. They are `dv annotate`, `blame`, `log`, `show`, `diff` and `status`, `dv branch` without arguments, and `dv claude-hook track-ask` and `fetch-trajectory`, which send a usage event without your question and download transcripts. `/diversion:ask` can also read the transcripts that it downloaded to your user cache folder.
+- **The `resolve-conflicts` skill** lists `dv status`, `dv merge -l`, `dv merge-tool` without arguments and `dv help` in `allowed-tools`, so Claude Code runs them without asking while it uses the skill. Each `dv api` call it makes, which reads the merge or changes it, follows your own Claude Code permissions. `dv api` can call any endpoint, so approve each call rather than allowing all `dv api` commands.
 - **Follow-up questions** without `/diversion:ask` follow your own Claude Code permissions, so Claude Code can ask before each kind of `dv` command.
 - **Commits** follow your own Claude Code permissions. By default Claude Code asks before each one. See [Permissions for commits](https://docs.diversion.dev/advanced/coding-agent-plugins#permissions-for-commits) before you choose "don't ask again".
 
